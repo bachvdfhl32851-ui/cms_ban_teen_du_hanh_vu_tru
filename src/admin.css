@@ -89,3 +89,4 @@ article{animation:rise .3s ease-out}
 @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 @media(max-width:1000px){.meta{position:static}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.progress{width:100%}}
+.login>p{position:relative;z-index:1;color:#fff}
