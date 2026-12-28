@@ -4,7 +4,7 @@ CMS quản lý bài mới của banteen.io.vn. 76 bài có sẵn trong mã web k
 
 ## 1. Đưa CMS mới lên (làm đúng thứ tự)
 
-**Bước 1. Người giữ Supabase chạy file SQL (khoảng 2 phút)**
+**Bước 1. Người giữ Supabase chạy file SQL (khoảng 2 phút)** (đã chạy ngày 28/12/2026)
 
 1. Vào supabase.com, mở dự án của Bản Teen, chọn **SQL Editor** › **New query**.
 2. Mở file `supabase/nang-cap.sql`, chép toàn bộ, dán vào, bấm **Run**. Supabase có thể hỏi lại vì file có lệnh thay quyền truy cập, bấm đồng ý.
