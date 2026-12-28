@@ -1,3 +1,7 @@
 node_modules
 dist
+dist-thu
 .env
+.env.*
+!.env.production
+!.env.thu
