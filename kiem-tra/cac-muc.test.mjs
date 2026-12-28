@@ -17,7 +17,7 @@ before(async () => {
 after(async () => { await br?.close(); await m?.tat(); });
 
 test("mỗi vai trò chỉ thấy mục của mình", async () => {
-  assert.equal((await menu(admin)).length, 11);
+  assert.equal((await menu(admin)).length, 12);
   assert.deepEqual(await menu(btv), ["Tổng quan", "Kho nội dung", "Hàng chờ biên tập", "Chuyên mục / Hashtag", "Media", "SEO", "Analytics", "Lưu trữ / Cài đặt"]);
   assert.deepEqual(await menu(tt), ["Tổng quan", "Phát hành đa kênh", "Analytics", "Lưu trữ / Cài đặt"]);
   await moi.doi("Tài khoản chưa được giao vai trò");
@@ -40,6 +40,22 @@ test("Tổng quan đếm đúng và dẫn tới kho đã lọc", async () => {
 
 test("Kho: tìm không dấu, lọc chuyên mục", async () => {
   await admin.toi("kho/"); await admin.go("Tìm tiêu đề, tác giả", "den ong sao"); await admin.doi("1 / 7 bài"); await admin.go("Tìm tiêu đề, tác giả", ""); await admin.go("Chuyên mục", "kham-pha/Lịch sử"); await admin.p.waitForFunction(() => /\d+ \/ 7 bài/.test(document.body.innerText));
+});
+
+test("Kho: Radar có đủ tiểu mục như web", async () => {
+  await admin.toi("kho/"); const x = await admin.p.$$eval('optgroup[label="Radar 24/7"] option', (o) => o.map((e) => e.innerText.trim()));
+  for (const t of ["Giao thông", "Thể thao"]) assert.ok(x.includes(t), x.join());
+});
+
+test("Bình luận: duyệt, ẩn, xóa; người không có quyền không thấy mục", async () => {
+  const cua = async (ten) => (await hoi("select trang_thai from binh_luan where ten = $1", ten))[0]?.trang_thai;
+  const nut = (ten, chu) => admin.p.evaluate((t, c) => { const h = [...document.querySelectorAll(".binh-luan li")].find((r) => r.querySelector("b")?.innerText === t); [...h.querySelectorAll("button")].find((b) => b.innerText.trim() === c || b.getAttribute("aria-label") === c).click(); }, ten, chu);
+  await admin.toi("binh-luan"); await admin.doi("Chờ duyệt (2)"); await admin.doi("Đang hiện trên web (1)"); await admin.doi("Chuyển trường, làm sao để có bạn mới?"); await admin.doi("Bài mẫu: năm cách ôn thi");
+  assert.match(await admin.p.$eval('.ben a[href="#/binh-luan"]', (a) => a.innerText), /2/);
+  await nut("Mèo Ngủ Ngày", "Duyệt"); await admin.doi("Đang hiện trên web (2)"); assert.equal(await cua("Mèo Ngủ Ngày"), "hien");
+  await nut("Sao Băng", "Ẩn"); await admin.doi("Đã ẩn (1)"); assert.equal(await cua("Sao Băng"), "an");
+  await nut("Gió", "Xóa bình luận của Gió"); await admin.bam("Xóa"); await admin.doi("Chờ duyệt (0)"); assert.equal(await cua("Gió"), undefined);
+  await btv.toi("binh-luan"); await btv.doi("không dùng mục này");
 });
 
 test("Hashtag: thêm, không cho trùng, xóa", async () => {
@@ -72,7 +88,7 @@ test("Cài đặt: đổi số tháng nhắc", async () => { await admin.toi("ca
 test("điện thoại: mọi mục không tràn ngang, menu mở được", async () => {
   const dt = await nguoiDung(br, m.url, { rong: 375, cao: 812 }); await dt.vao(NGUOI.admin);
   const [{ id }] = await hoi("select id from articles where slug = 'bai-mau-gap-ao'"), tran = [];
-  for (const muc of ["tong-quan", "kho", "hang-cho", "phe-duyet", "chuyen-muc", "media", "thanh-vien", "seo", "phat-hanh", "analytics", "cai-dat", "bai/" + id]) { await dt.toi(muc); await new Promise((r) => setTimeout(r, 150)); const w = await dt.p.evaluate(() => document.documentElement.scrollWidth); if (w > 375) tran.push(`${muc}: ${w}px`); }
+  for (const muc of ["tong-quan", "kho", "hang-cho", "phe-duyet", "binh-luan", "chuyen-muc", "media", "thanh-vien", "seo", "phat-hanh", "analytics", "cai-dat", "bai/" + id]) { await dt.toi(muc); await new Promise((r) => setTimeout(r, 150)); const w = await dt.p.evaluate(() => document.documentElement.scrollWidth); if (w > 375) tran.push(`${muc}: ${w}px`); }
   assert.deepEqual(tran, []); await dt.bam("Mở menu"); await dt.p.waitForSelector(".ben.mo"); assert.deepEqual(dt.loi, []);
 });
 test("không có lỗi nào trong bảng điều khiển trình duyệt", () => assert.deepEqual([...admin.loi, ...btv.loi, ...tt.loi, ...moi.loi], []));

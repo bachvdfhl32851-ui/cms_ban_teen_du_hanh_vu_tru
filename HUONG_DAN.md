@@ -7,12 +7,12 @@ CMS quản lý bài mới của banteen.io.vn. 76 bài có sẵn trong mã web k
 **Bước 1. Người giữ Supabase chạy file SQL (khoảng 2 phút)** (đã chạy ngày 28/12/2026)
 
 1. Vào supabase.com, mở dự án của Bản Teen, chọn **SQL Editor** › **New query**.
-2. Mở file `supabase/nang-cap.sql`, chép toàn bộ, dán vào, bấm **Run**. Supabase có thể hỏi lại vì file có lệnh thay quyền truy cập, bấm đồng ý.
+2. Mở file `supabase/nang-cap.sql`, chép toàn bộ, dán vào, bấm **Run**. Supabase có thể hỏi lại vì file có lệnh thay quyền truy cập, bấm đồng ý. Làm tiếp y như vậy với `supabase/binh-luan.sql`.
 3. Thấy “Success” là xong. Nếu báo lỗi thì không có gì bị thay đổi: chụp lại dòng lỗi gửi cho người làm CMS.
 
-File chỉ thêm bảng, cột và thay quyền truy cập, không xóa bảng hay bài nào. Chạy lại nhiều lần vẫn an toàn. **Từ lúc này CMS cũ không lưu bài được nữa**, nên làm bước 2 ngay sau đó.
+Hai file chỉ thêm bảng, cột và thay quyền truy cập, không xóa bảng hay bài nào. Chạy lại nhiều lần vẫn an toàn. **Từ lúc này CMS cũ không lưu bài được nữa**, nên làm bước 2 ngay sau đó.
 
-**Bước 2. Đưa mã lên GitHub**
+**Bước 2. Đưa mã lên GitHub** (đã làm ngày 28/12/2026)
 
 Gộp nhánh `cms-moi` vào `main` ở repo CMS trước, repo web sau. Nếu Cloudflare không tự cập nhật thì vào Cloudflare, mở từng dự án và bấm triển khai lại.
 
@@ -59,14 +59,23 @@ Cách trình bày nội dung, mỗi đoạn cách nhau một dòng trống:
 @[chú thích](link YouTube)
 ```
 
-## 4. Khi có sự cố
+## 4. Duyệt bình luận
+
+Độc giả gửi bình luận ở cuối bài, chỉ cần biệt danh. Bình luận nằm chờ, web chưa hiện gì cho tới khi có người duyệt trong mục **Bình luận** của CMS:
+
+- **Duyệt**: hiện dưới bài. **Ẩn**: cất đi, duyệt lại được. Nút thùng rác: xóa hẳn.
+- Đừng duyệt bình luận có họ tên thật, số điện thoại, địa chỉ, lời công kích hay link lạ.
+- Lúc đầu chỉ Quản trị viên duyệt được. Muốn giao cho vai trò khác: **Thành viên / Quyền**, bật “Duyệt bình luận”.
+- Khi có 20 bình luận trong một phút hoặc 500 bình luận đang chờ, web tạm không nhận thêm để tránh bị gửi rác.
+
+## 5. Khi có sự cố
 
 - **“Cơ sở dữ liệu chưa được nâng cấp”**: chưa chạy bước 1.
 - **Muốn quay về CMS cũ**: chạy `supabase/quay-lai.sql`, rồi trên Cloudflare chọn lại bản triển khai trước. Bài đã đăng vẫn còn.
 - **Sao lưu**: Lưu trữ / Cài đặt › Tải bản sao lưu. Nên tải trước mỗi lần sửa lớn. File này không có ảnh.
 - **Link chia sẻ lên Facebook/Zalo** hiện ảnh và mô tả chung của web, chưa theo từng bài.
 
-## 5. Dành cho người sửa mã
+## 6. Dành cho người sửa mã
 
 ```
 npm install
@@ -75,7 +84,7 @@ npm test            # kiểm tra SQL, phân quyền và giao diện (cần có C
 npm run build
 ```
 
-- Quyền được kiểm tra trong cơ sở dữ liệu (`supabase/nang-cap.sql`), giao diện chỉ ẩn hiện nút cho phù hợp.
+- Quyền được kiểm tra trong cơ sở dữ liệu (`supabase/nang-cap.sql`, `supabase/binh-luan.sql`), giao diện chỉ ẩn hiện nút cho phù hợp.
 - Thêm tiểu mục: sửa `MUC` trong `src/hang.js` và `danhSach` trong `src/cms.js` của repo web.
 - `src/noi-dung.js` có ở cả hai repo và phải giống nhau, để xem trước trong CMS khớp với web.
 - Thêm bài mới thẳng vào mã web thì thêm đường dẫn bài vào bảng `view_keys` để đếm được lượt xem.

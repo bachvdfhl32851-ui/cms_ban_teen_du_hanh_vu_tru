@@ -28,7 +28,7 @@ const viTri = (p, slug) => p.evaluate((s) => { const l = [...document.querySelec
 before(async () => {
   [m, br] = await Promise.all([khoiDong({ dist }), moChrome()]);
   cu = (await m.db.query("select key, title from view_keys where key not like 'trang:%'")).rows;
-  await dang("bai radar", "radar", "Giáo dục"); await dang("bai khoa hoc", "kham-pha", "Khoa học"); await dang("bai lich su", "kham-pha", "Lịch sử"); await dang("bai dia ly", "kham-pha", "Địa lý"); await dang("bai van hoa", "kham-pha", "Văn hóa");
+  await dang("bai radar", "radar", "Giáo dục"); await dang("bai giao thong", "radar", "Giao thông"); await dang("bai the thao", "radar", "Thể thao"); await dang("bai khoa hoc", "kham-pha", "Khoa học"); await dang("bai lich su", "kham-pha", "Lịch sử"); await dang("bai dia ly", "kham-pha", "Địa lý"); await dang("bai van hoa", "kham-pha", "Văn hóa");
   for (const [t, g] of [["bai ban than", "Bản thân"], ["bai gia dinh", "Gia đình & Xã hội"], ["bai mang", "Mạng & Nghề nghiệp"]]) await dang(t, "la-ban", g);
   await dang("bai meo", "song", "Mẹo vặt"); await dang("bai kheo tay", "song", "Khéo tay hay làm");
   await dang("bai hen gio", "radar", "Giáo dục", {}, new Date(Date.now() + 864e5).toISOString());
@@ -39,7 +39,7 @@ after(async () => { await br?.close(); await m?.tat(); });
 
 test("bài hiện đúng trang chuyên mục, bài hẹn giờ thì không", async () => {
   const [r, k, l, s] = await Promise.all(["radar", "kham-pha", "la-ban", "song-giai-tri"].map((x) => mo(m, "/pages/" + x)));
-  assert.ok(await coChu(r, "bai radar")); assert.ok(!(await coChu(r, "bai hen gio")));
+  for (const x of ["bai radar", "bai giao thong", "bai the thao"]) assert.ok(await coChu(r, x), x); assert.ok(!(await coChu(r, "bai hen gio")));
   for (const x of ["bai ban than", "bai gia dinh", "bai mang"]) assert.ok(await coChu(l, x), x);
   for (const x of ["bai meo", "bai kheo tay"]) assert.ok(await coChu(s, x), x);
   assert.ok(await coChu(k, "bai khoa hoc"));
@@ -66,6 +66,15 @@ test("76 bài cũ còn nguyên, mở đúng bài", async () => {
   assert.equal(cu.length, 76); const ds = [...cu], sai = [], ngu = await br.createBrowserContext();
   await Promise.all(Array.from({ length: 6 }, async () => { const p = await ngu.newPage(); while (ds.length) { const b = ds.shift(); await p.goto(`${m.url}/pages/bai-viet?bai=${b.key}`, { waitUntil: "domcontentloaded" }); await p.waitForSelector("h1"); const t = await p.$eval(".news-in h1", (h) => h.innerText); if (t.replace(/\s+/g, " ").trim() !== b.title.replace(/\s+/g, " ").trim()) sai.push([b.key, t]); } }));
   assert.deepEqual(sai, []);
+});
+
+test("bình luận: gửi từ web, duyệt rồi mới hiện; chữ không bị hiểu thành thẻ HTML", async () => {
+  for (const bai of ["bai-day-du", "ket-ban-o-truong-moi"]) {
+    const p = await mo(m, "/pages/bai-viet?bai=" + bai); await p.waitForSelector(".cuoi-bai form"); await p.type(".cuoi-bai [name=ten]", "Mây"); await p.type(".cuoi-bai [name=noiDung]", "<b>hay</b> " + bai); await p.click(".cuoi-bai form button"); await p.waitForFunction(() => document.querySelector(".cuoi-bai [role=status]").innerText.includes("Đã gửi"));
+    await p.reload({ waitUntil: "domcontentloaded" }); await p.waitForSelector(".cuoi-bai form"); await new Promise((r) => setTimeout(r, 300)); assert.equal(await p.$(".cb-bl"), null);
+    const [{ id }] = (await m.db.query("select id from binh_luan where bai = $1", [bai])).rows; await goi("comment_set", id, "hien");
+    await p.reload({ waitUntil: "domcontentloaded" }); await p.waitForSelector(".cb-bl"); assert.equal(await p.$eval(".cb-bl", (x) => x.textContent), "Mây<b>hay</b> " + bai); assert.deepEqual(p.loi, []);
+  }
 });
 
 test("đếm lượt xem: đúng trang, đúng nguồn, không gửi gì khác", async () => {

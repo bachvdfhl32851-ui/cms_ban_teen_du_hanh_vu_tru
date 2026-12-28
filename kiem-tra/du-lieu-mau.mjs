@@ -23,6 +23,9 @@ export async function gieo(db) {
   await tao("Bài mẫu: nói lời xin lỗi với bạn thân", "bai-mau-xin-loi", "la-ban", "Gia đình & Xã hội", "editing", { tags: ["Tình bạn"] });
   await tao("Bài mẫu: mẹo gấp áo gọn vali", "bai-mau-gap-ao", "song", "Mẹo vặt", "draft", { body: "", sapo: "" });
   await voiVai(db, tt.id, (tx) => tx.query("insert into channel_schedule (article_id, channel, at, note) values ($1,'fb',$2,'Đăng kèm ảnh bìa'),($1,'zalo',$3,''),($1,'tiktok',$4,'')", [a, ngay(-0.1), ngay(0.5), ngay(3)]));
+  for (const [bai, ten, chu] of [["bai-mau-on-thi", "Mèo Ngủ Ngày", "Bình luận mẫu: tớ thử cách số 2 rồi, dễ theo hơn tớ nghĩ."], ["ket-ban-o-truong-moi", "Sao Băng", "Bình luận mẫu: mong có thêm bài về lớp học bán trú."], ["bai-mau-on-thi", "Gió", "Bình luận mẫu có số điện thoại, không nên duyệt."]])
+    await voiVai(db, null, (tx) => tx.query("select comment_add($1, $2, $3)", [bai, ten, chu]));
+  await goi(admin, "comment_set", (await db.query("select id from binh_luan where ten = 'Sao Băng'")).rows[0].id, "hien");
   // lượt xem giả, ghi rõ là số giả để xem biểu đồ
   await db.query("insert into page_views select current_date - d, k, s, (3 + (d * 7 + length(k)) % 11)::int from generate_series(0, 27) d, unnest(array['trang:trang-chu','bai-mau-on-thi','ket-ban-o-truong-moi']) k, unnest(array['search','direct','internal']) s");
 }

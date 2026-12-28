@@ -10,7 +10,7 @@ export default function CaiDat() {
   const saoLuu = async () => {
     setDang(true);
     try {
-      const bang = { articles: "id", posts: "id", article_history: "id", article_notes: "id", channel_posts: "article_id", channel_schedule: "id", hashtags: "name", members: "created_at" };
+      const bang = { articles: "id", posts: "id", article_history: "id", article_notes: "id", channel_posts: "article_id", channel_schedule: "id", hashtags: "name", members: "created_at", binh_luan: "id" };
       const goi = Object.fromEntries(await Promise.all(Object.entries(bang).map(async ([b, xep]) => [b, await tatCa(b, "*", xep)])));
       taiVe(`sao-luu-cms-${ymd(Date.now())}.json`, JSON.stringify({ luc: new Date().toISOString(), ...goi }, null, 1), "application/json");
       bao("Đã tải bản sao lưu.");
@@ -29,7 +29,7 @@ export default function CaiDat() {
         <Bang cot={["Bài", "Lưu trữ lúc", ""]}>{cat.map((a) => <tr key={a.id}><td className="rong"><a href={"#/bai/" + a.id}><b>{a.f.title}</b></a></td><td>{ngayGio(a.archived_at)}</td><td className="nuts"><Nut nho ic="vong" disabled={ban} onClick={() => tt.khoiPhuc(a)}>Khôi phục</Nut></td></tr>)}</Bang>
       ) : <Trong><p>Chưa có bài nào. Mở một bài rồi bấm “Lưu trữ” ở khung Quy trình để cất bài vào đây.</p></Trong>}</The>}
       <div className="luoi2">
-        {can("roles:manage") && <The ic="tai" ten="Sao lưu"><p>Tải về máy toàn bộ bài viết, lịch sử, nhận xét, lịch đăng dưới dạng JSON. Ảnh không nằm trong file này.</p><div className="hang"><Nut kieu="chinh" ic="tai" disabled={dang} onClick={saoLuu}>{dang ? "Đang chuẩn bị…" : "Tải bản sao lưu"}</Nut></div></The>}
+        {can("roles:manage") && <The ic="tai" ten="Sao lưu"><p>Tải về máy toàn bộ bài viết, lịch sử, nhận xét, lịch đăng, bình luận dưới dạng JSON. Ảnh không nằm trong file này.</p><div className="hang"><Nut kieu="chinh" ic="tai" disabled={dang} onClick={saoLuu}>{dang ? "Đang chuẩn bị…" : "Tải bản sao lưu"}</Nut></div></The>}
         {can("roles:manage") && <The ic="lich" ten="Nhắc cập nhật bài cũ">
           <form className="hang day" onSubmit={(e) => { e.preventDefault(); const n = Number(new FormData(e.target).get("n")); lam(async () => ok(await sb.from("settings").update({ value: n }).eq("key", "stale_months")), "Đã lưu."); }}>
             <O ten="Nhắc khi bài quá bao nhiêu tháng chưa sửa"><input key={thangCu} name="n" type="number" min="1" max="60" defaultValue={thangCu} required /></O><button className="nut" disabled={ban}>Lưu</button></form></The>}

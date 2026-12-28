@@ -30,7 +30,7 @@ export async function taoCsdl() {
   await db.query("insert into admins values ($1)", [NGUOI.admin.id]);
   return db;
 }
-export const nangCap = (db) => db.exec(sql("nang-cap.sql"));
+export const nangCap = async (db) => { await db.exec(sql("nang-cap.sql")); await db.exec(sql("binh-luan.sql")); };
 export const quayLai = (db) => db.exec(sql("quay-lai.sql"));
 
 // Chạy truy vấn với tư cách một người (null = khách), đúng cách Supabase làm.

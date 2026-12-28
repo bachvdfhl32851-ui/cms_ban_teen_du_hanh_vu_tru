@@ -16,7 +16,7 @@ const DICH = [
   [/jwt|refresh token|session/i, "Phiên đăng nhập đã hết. Hãy đăng nhập lại, phần đang viết vẫn được giữ trên máy này."],
   [/mime type|exceeded the maximum/i, "Ảnh không hợp lệ hoặc quá 5 MB."], [/should be different/i, "Mật khẩu mới phải khác mật khẩu cũ."],
   [/row-level security|permission denied/i, "Vai trò của bạn không có quyền làm việc này."], [/duplicate key/i, "Mục này đã có rồi."],
-  [/could not find the (function|table)|does not exist/i, "Cơ sở dữ liệu chưa được nâng cấp. Hãy chạy file supabase/nang-cap.sql."],
+  [/could not find the (function|table)|does not exist/i, "Cơ sở dữ liệu chưa được nâng cấp. Hãy chạy nang-cap.sql rồi binh-luan.sql trong thư mục supabase."],
 ];
 export const loi = (e) => { const m = e?.message || String(e); return DICH.find(([r]) => r.test(m))?.[1] || m; };
 export const ok = ({ data, error }) => { if (error) throw error; return data; };
@@ -33,12 +33,13 @@ export async function tatCa(bang, cot = "*", xep = "id") {
 }
 
 export async function taiDuLieu() {
-  const [members, perms, articles, posts, hashtags, kenh, lich, settings] = await Promise.all([
+  const [members, perms, articles, posts, hashtags, kenh, lich, settings, binhLuan] = await Promise.all([
     tatCa("members", "*", "created_at"), ok(await sb.from("role_perms").select("*")), tatCa("articles"),
     tatCa("posts", "id,published,publish_at,updated_at,pinned"), tatCa("hashtags", "name", "name"),
     tatCa("channel_posts", "*", "article_id"), tatCa("channel_schedule", "*", "id"), ok(await sb.from("settings").select("*")),
+    tatCa("binh_luan"),   // người không có quyền duyệt nhận danh sách trống
   ]);
-  return { members, perms, articles, posts, hashtags: hashtags.map((h) => h.name), kenh, lich, thangCu: Number(settings.find((s) => s.key === "stale_months")?.value) || 12 };
+  return { members, perms, articles, posts, hashtags: hashtags.map((h) => h.name), kenh, lich, binhLuan, thangCu: Number(settings.find((s) => s.key === "stale_months")?.value) || 12 };
 }
 
 /* Thu ảnh về tối đa 1600px và đổi sang WebP để web nhẹ. Ảnh động GIF giữ nguyên. */

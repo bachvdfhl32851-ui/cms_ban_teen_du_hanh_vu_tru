@@ -218,6 +218,40 @@ test("đếm lượt xem: chỉ nhận trang có thật, chỉ người có quy�
   await chan(goi(moi, "view_stats", 7), KHONG_QUYEN);
 });
 
+test("bình luận: gửi thì nằm chờ, duyệt mới hiện, chỉ người có quyền duyệt được", async () => {
+  const B = "ket-ban-o-truong-moi", web = () => hoi(null, "select id, ten, noi_dung from binh_luan where bai = $1 order by id desc", [B]);
+  await goi(null, "comment_add", B, "  Mây   Nhỏ ", "\n Bài hay quá \n\n\n cảm ơn tòa soạn "); await goi(null, "comment_add", B, "Mây Nhỏ", "Bài hay quá \n\n\n cảm ơn tòa soạn"); await goi(null, "comment_add", "cu-dang", "Sao", "Hay");
+  const ds = await hoi(admin, "select * from binh_luan order by id");
+  assert.deepEqual(ds.map((x) => [x.bai, x.ten, x.noi_dung, x.trang_thai]), [[B, "Mây Nhỏ", "Bài hay quá \ncảm ơn tòa soạn", "cho"], ["cu-dang", "Sao", "Hay", "cho"]]);
+  assert.deepEqual(await web(), []);
+  // khách: không gửi được vào bài lạ, bài nháp, trang; không ghi thẳng, không đọc cột nội bộ, không tự duyệt
+  for (const x of ["khong-co", "cu-nhap", "trang:radar", null]) await chan(goi(null, "comment_add", x, "A", "b"), /Không tìm thấy bài/);
+  for (const [t, n] of [["", "b"], ["x".repeat(41), "b"], ["A", " \n "], ["A", "x".repeat(501)], [null, null]]) await chan(goi(null, "comment_add", B, t, n), /tối đa/);
+  await chan(hoi(null, "insert into binh_luan (bai, ten, noi_dung, trang_thai) values ('cu-dang','A','b','hien')"), /permission denied/);
+  await chan(hoi(null, "select trang_thai from binh_luan"), /permission denied/); await chan(hoi(null, "select * from binh_luan"), /permission denied/);
+  await chan(goi(null, "comment_set", ds[0].id, "hien"), /permission denied/); await chan(goi(null, "comment_delete", ds[0].id), /permission denied/);
+  // thành viên chưa được giao quyền
+  for (const ai of [btv, tt, moi]) { assert.deepEqual(await hoi(ai, "select * from binh_luan"), []); await chan(goi(ai, "comment_set", ds[0].id, "hien"), KHONG_QUYEN); await chan(goi(ai, "comment_delete", ds[0].id), KHONG_QUYEN); }
+  await chan(hoi(admin, "update binh_luan set trang_thai = 'hien'"), /permission denied/); await chan(goi(admin, "comment_set", ds[0].id, "cho"), /không đúng/);
+  await goi(admin, "comment_set", ds[0].id, "hien"); assert.deepEqual((await web()).map((x) => x.ten), ["Mây Nhỏ"]);
+  const [r] = await hoi(admin, "select xu_ly_boi, xu_ly_luc from binh_luan where id = $1", [ds[0].id]); assert.equal(r.xu_ly_boi, admin.id); assert.ok(r.xu_ly_luc);
+  await goi(admin, "comment_set", ds[0].id, "an"); assert.deepEqual(await web(), []);
+  await goi(admin, "perm_set", "btv", "comments:moderate", true); await goi(btv, "comment_set", ds[0].id, "hien"); await goi(btv, "comment_delete", ds[0].id); assert.deepEqual(await web(), []);
+  await chan(goi(btv, "comment_set", ds[0].id, "hien"), /vừa bị xóa/);
+  // chạy lại file SQL: giữ bình luận và giữ quyền đã chỉnh
+  await goi(admin, "perm_set", "admin", "comments:moderate", false); await nangCap(db);
+  assert.deepEqual((await db.query("select role from role_perms where perm = 'comments:moderate'")).rows, [{ role: "btv" }]); assert.equal((await db.query("select count(*)::int n from binh_luan")).rows[0].n, 1);
+  await goi(admin, "perm_set", "admin", "comments:moderate", true); await goi(admin, "perm_set", "btv", "comments:moderate", false);
+});
+
+test("bình luận: gửi dồn dập thì bị chặn", async () => {
+  await db.query("delete from binh_luan"); await db.query("insert into binh_luan (bai, ten, noi_dung) select 'cu-dang', 'A', 'x' || g from generate_series(1, 20) g");
+  await chan(goi(null, "comment_add", "cu-dang", "B", "một phút quá 20"), /quá nhiều/);
+  await db.query("update binh_luan set tao_luc = now() - interval '5 minutes'"); await goi(null, "comment_add", "cu-dang", "B", "lại gửi được");
+  await db.query("insert into binh_luan (bai, ten, noi_dung, tao_luc) select 'cu-dang', 'C', 'y' || g, now() - interval '1 hour' from generate_series(1, 479) g");
+  await chan(goi(null, "comment_add", "cu-dang", "B", "hàng chờ đầy"), /quá nhiều/); await db.query("delete from binh_luan");
+});
+
 test("kho ảnh: người viết tải lên được, Truyền thông và khách thì không", async () => {
   await hoi(btv, "insert into storage.objects (bucket_id, name) values ('media','a.webp')");
   await chan(hoi(tt, "insert into storage.objects (bucket_id, name) values ('media','b.webp')"), KHONG_QUYEN);

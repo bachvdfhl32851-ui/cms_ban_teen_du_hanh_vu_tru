@@ -9,6 +9,7 @@ import Kho from "./views/Kho.jsx";
 import SoanBai from "./views/SoanBai.jsx";
 import HangCho from "./views/HangCho.jsx";
 import PheDuyet from "./views/PheDuyet.jsx";
+import BinhLuan from "./views/BinhLuan.jsx";
 import ChuyenMuc from "./views/ChuyenMuc.jsx";
 import Media from "./views/Media.jsx";
 import ThanhVien from "./views/ThanhVien.jsx";
@@ -25,6 +26,7 @@ const MENU = [
   ["kho", "Kho nội dung", "kho", SOAN, Kho],
   ["hang-cho", "Hàng chờ biên tập", "cot", SOAN, HangCho],
   ["phe-duyet", "Phê duyệt", "dat", ["content:approve", "content:publish"], PheDuyet],
+  ["binh-luan", "Bình luận", "noi", ["comments:moderate"], BinhLuan],
   ["chuyen-muc", "Chuyên mục / Hashtag", "the", ["categories:manage", "taxonomy:manage"], ChuyenMuc],
   ["media", "Media", "anh", ["media:manage"], Media],
   ["thanh-vien", "Thành viên / Quyền", "nguoi", ["roles:manage"], ThanhVien],
@@ -36,7 +38,7 @@ const MENU = [
 const docDuong = () => { const [ten = "", ...con] = location.hash.replace(/^#\/?/, "").split("/"); return { ten: ten || "tong-quan", con: decodeURIComponent(con.join("/")) }; };
 
 function Khung() {
-  const { bai, toi, can, ban, nguoi } = useCms();
+  const { bai, binhLuan, toi, can, ban, nguoi } = useCms();
   const [duong, setDuong] = useState(docDuong), [mo, setMo] = useState(false);
   useEffect(() => {
     const doi = () => { setDuong(docDuong()); setMo(false); scrollTo(0, 0); document.getElementById("tieu-de")?.focus({ preventScroll: true }); };
@@ -47,7 +49,7 @@ function Khung() {
   const muc = MENU.find((m) => m[0] === (laBai ? "kho" : duong.ten)) || MENU[0];
   const Man = laBai ? SoanBai : muc[4], tieuDe = laBai ? "Trình soạn bài" : muc[1];
   useEffect(() => { document.title = `${tieuDe} – Tòa soạn Bản Teen`; }, [tieuDe]);
-  const cho = { "hang-cho": bai.filter((a) => a.stage && a.stage !== "approval").length, "phe-duyet": bai.filter((a) => a.stage === "approval").length };
+  const cho = { "hang-cho": bai.filter((a) => a.stage && a.stage !== "approval").length, "phe-duyet": bai.filter((a) => a.stage === "approval").length, "binh-luan": binhLuan.filter((b) => b.trang_thai === "cho").length };
   const ra = () => sb.auth.signOut({ scope: "local" });
 
   if (!can("admin:access")) return (
@@ -59,7 +61,7 @@ function Khung() {
       {ban && <div className="chay" aria-hidden="true" />}
       <aside className={mo ? "ben mo" : "ben"} onKeyDown={(e) => e.key === "Escape" && setMo(false)}>
         <a className="hieu" href="#/tong-quan"><i aria-hidden="true" /><span><b>Bản Teen</b><small>Tòa soạn du hành vũ trụ</small></span></a>
-        <nav aria-label="Các mục quản trị">{menu.map(([k, ten, ic]) => <a key={k} href={"#/" + k} aria-current={k === muc[0] ? "page" : undefined}><Ic ten={ic} /><span>{ten}</span>{cho[k] > 0 && <b className="so-cho">{cho[k]}<span className="an"> bài đang chờ</span></b>}</a>)}</nav>
+        <nav aria-label="Các mục quản trị">{menu.map(([k, ten, ic]) => <a key={k} href={"#/" + k} aria-current={k === muc[0] ? "page" : undefined}><Ic ten={ic} /><span>{ten}</span>{cho[k] > 0 && <b className="so-cho">{cho[k]}<span className="an"> đang chờ</span></b>}</a>)}</nav>
         <a className="ve-web" href={WEB} target="_blank" rel="noopener"><Ic ten="ngoai" />Mở banteen.io.vn</a>
       </aside>
       {mo && <div className="man" onClick={() => setMo(false)} />}

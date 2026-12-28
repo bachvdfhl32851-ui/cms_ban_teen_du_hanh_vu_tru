@@ -59,6 +59,7 @@ async function quanTri() {
   await toi(a, "phe-duyet", "Chờ duyệt (1)"); await chup(a, "10-phe-duyet");
   await a.bam("Duyệt & đăng"); await chup(a, "11-hop-duyet-va-dang", { dai: false }); await a.bam("Hủy");
   await a.bam("Hẹn giờ"); await chup(a, "12-hop-hen-gio", { dai: false }); await a.bam("Hủy");
+  await toi(a, "binh-luan", "Đang hiện trên web (1)"); await a.doi("Chuyển trường"); await chup(a, "24-binh-luan");
   await toi(a, "chuyen-muc", "Chuyên mục và tiểu mục"); await chup(a, "13-chuyen-muc-hashtag");
   await toi(a, "media", "Kho ảnh"); await a.p.waitForSelector(".kho-anh img"); await chup(a, "14-media");
   await toi(a, "thanh-vien", "Quyền của từng vai trò"); await chup(a, "16-thanh-vien-quyen");
@@ -76,7 +77,7 @@ async function vaiKhac() {
 async function dienThoai() {
   const u = await moi(DT), c = { k: DT, dai: false }; await u.p.goto(m.url); await u.doi("Đăng nhập"); await chup(u, "dt-1-dang-nhap", c); await u.vao(admin);
   await toi(u, "tong-quan", "Bài viết"); await chup(u, "dt-2-tong-quan", c); await u.bam("Mở menu"); await u.p.waitForSelector(".ben.mo"); await chup(u, "dt-3-menu", c);
-  for (const [ten, muc, chu] of [["dt-4-kho", "kho", "Viết bài mới"], ["dt-5-soan-bai", "bai/" + (await id("bai-mau-xin-loi")), "Quy trình"], ["dt-6-hang-cho", "hang-cho", "Kéo thẻ"], ["dt-7-phat-hanh", "phat-hanh", "Việc cần làm"], ["dt-8-analytics", "analytics", "Lượt xem theo ngày"]]) { await toi(u, muc, chu); await chup(u, ten, c); }
+  for (const [ten, muc, chu] of [["dt-4-kho", "kho", "Viết bài mới"], ["dt-5-soan-bai", "bai/" + (await id("bai-mau-xin-loi")), "Quy trình"], ["dt-6-hang-cho", "hang-cho", "Kéo thẻ"], ["dt-7-phat-hanh", "phat-hanh", "Việc cần làm"], ["dt-8-analytics", "analytics", "Lượt xem theo ngày"], ["dt-9-binh-luan", "binh-luan", "Chờ duyệt"]]) { await toi(u, muc, chu); await chup(u, ten, c); }
 }
 await Promise.all([quanTri(), vaiKhac(), dienThoai()]);
 console.log(`Đã chụp ${dem} ảnh vào ${noi}`); await br.close(); await m.tat();
